@@ -1,0 +1,65 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+              xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:local="clr-namespace:Sample"
+             xmlns:controls="clr-namespace:Sample.Controls"
+             x:Class="Sample.MainPage"
+             x:Name="MainPageRoot"
+             Title="Custom TabView Sample">
+
+    <Grid RowDefinitions="*" ColumnDefinitions="*">
+        
+        <!-- Custom TabView Control with XAML-declared items -->
+        <controls:CustomTabView 
+            x:Name="CustomTabViewControl"
+            SelectedIndex="0"
+            TabBarBackground="White"
+            SelectedIndicatorColor="#2196F3"
+            >
+            
+            <controls:CustomTabView.Items>
+                
+                <controls:CustomTabItem Header="Tab 1">
+                    <controls:CustomTabItem.Content>
+                        <VerticalStackLayout>
+                            <Label Text="Title"></Label>
+                            <CollectionView
+                                            ItemsSource="{Binding ListItems}">
+                                <CollectionView.ItemTemplate>
+                                    <DataTemplate x:DataType="local:CustomizeListViewModel">
+                                        <VerticalStackLayout>
+                                            <Label Text="{Binding TheName,Mode=TwoWay}"></Label>
+
+                                            <toolkit:MediaElement
+                                                ShouldShowPlaybackControls="True"
+                                                x:Name="RecordedVideoPlayer"
+                                                WidthRequest="250"
+                                                HeightRequest="200"
+                                                HorizontalOptions="Center"/>
+                                        </VerticalStackLayout>
+
+                                    </DataTemplate>
+                                </CollectionView.ItemTemplate>
+                            </CollectionView>
+                        </VerticalStackLayout>
+                    </controls:CustomTabItem.Content>
+                </controls:CustomTabItem>
+
+                <controls:CustomTabItem Header="Tab 2">
+                    <controls:CustomTabItem.Content>
+                        <StackLayout Padding="20" Spacing="10" BackgroundColor="#F0FFF0">
+                            <Label Text="Tab 2 Content" FontSize="24" FontAttributes="Bold" TextColor="Black" />
+                            <Label Text="This is the second tab demonstrating multiple tab support." TextColor="Gray" LineBreakMode="WordWrap" />
+                            <Button Text="Sample Button" BackgroundColor="Green" TextColor="White" CornerRadius="8" Padding="10" />
+                        </StackLayout>
+                    </controls:CustomTabItem.Content>
+                </controls:CustomTabItem>
+
+            </controls:CustomTabView.Items>
+            
+        </controls:CustomTabView>
+        
+    </Grid>
+    
+</ContentPage>

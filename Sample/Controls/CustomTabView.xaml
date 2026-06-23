@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:Sample.Controls"
+             xmlns:converters="clr-namespace:Sample.Converters"
+             x:Class="Sample.Controls.CustomTabView">
+
+    <Grid RowDefinitions="Auto,*" ColumnDefinitions="*">
+        
+        <!-- Tab Bar with CollectionView for Headers -->
+        <Grid 
+            Grid.Row="0" 
+            Padding="0" 
+            ColumnDefinitions="*" 
+            HeightRequest="{Binding Source={RelativeSource AncestorType={x:Type local:CustomTabView}}, Path=TabBarHeight}"
+            BackgroundColor="{Binding Source={RelativeSource AncestorType={x:Type local:CustomTabView}}, Path=TabBarBackground}">
+
+            <!-- CollectionView for Tab Headers -->
+            <CollectionView 
+                x:Name="TabHeadersCollectionView"
+                SelectionMode="Single"
+                SelectionChanged="TabHeadersCollectionView_SelectionChanged">
+                
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout 
+                        Orientation="Horizontal" 
+                        ItemSpacing="0" />
+                </CollectionView.ItemsLayout>
+
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <StackLayout 
+                            Spacing="0" 
+                            HorizontalOptions="Center" 
+                            VerticalOptions="Fill">
+                            
+                            <!-- Tab Header Button -->
+                            <Frame 
+                                Padding="12,8" 
+                                CornerRadius="0" 
+                                HasShadow="False" 
+                                BorderColor="Transparent"
+                                BackgroundColor="{Binding IsSelected, Converter={StaticResource IsSelectedBackgroundConverter}}"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Fill">
+                                
+                                <Label 
+                                    Text="{Binding Header}" 
+                                    VerticalOptions="Center" 
+                                    HorizontalOptions="Center"
+                                    FontSize="14"
+                                    TextColor="{Binding IsSelected, Converter={StaticResource IsSelectedTextColorConverter}}" />
+                            </Frame>
+
+                            <!-- Selection Indicator (Underline) -->
+                            <BoxView 
+                                HeightRequest="3"
+                                CornerRadius="1.5"
+                                Color="{Binding Source={RelativeSource AncestorType={x:Type local:CustomTabView}}, Path=SelectedIndicatorColor}"
+                                IsVisible="{Binding IsSelected}"
+                                HorizontalOptions="Fill" />
+                        </StackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- Content Area -->
+        <ContentView 
+            x:Name="ContentPresenter"
+            Grid.Row="1"
+            Padding="0">
+        </ContentView>
+
+    </Grid>
+
+    <!-- Converters for binding -->
+    <ContentView.Resources>
+        <ResourceDictionary>
+            <converters:IsSelectedBackgroundConverter x:Key="IsSelectedBackgroundConverter" />
+            <converters:IsSelectedTextColorConverter x:Key="IsSelectedTextColorConverter" />
+        </ResourceDictionary>
+    </ContentView.Resources>
+
+</ContentView>
+
+<!-- Note: The xmlns:local and xmlns:converters need to be added at the top -->

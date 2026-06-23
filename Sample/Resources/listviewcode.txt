@@ -1,0 +1,966 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<baseView:BasePage
+    x:Class="ICInspector.Maui.Views.TaskDetailsView"
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:FontAwesome="clr-namespace:ICInspector.Core.FontIcons;assembly=ICInspector.Core"
+    xmlns:baseView="clr-namespace:ICInspector.Maui.Views.Base;assembly=ICInspector.Maui"
+    xmlns:controls="clr-namespace:ICInspector.Maui.Controls;assembly=ICInspector.Maui"
+    xmlns:converters="clr-namespace:ICInspector.Maui.Converters;assembly=ICInspector.Maui"
+    xmlns:dataExtension="clr-namespace:Syncfusion.Maui.DataSource.Extensions;assembly=Syncfusion.Maui.DataSource"
+    xmlns:editorControls="clr-namespace:ICInspector.Maui.Controls.FieldEditors;assembly=ICInspector.Maui"
+    xmlns:editors="clr-namespace:Syncfusion.Maui.Inputs;assembly=Syncfusion.Maui.Inputs"
+    xmlns:icons="clr-namespace:ICInspector.Core.FontIcons;assembly=ICInspector.Core"
+    xmlns:models="clr-namespace:ICInspector.Models;assembly=ICInspector.Models"
+    xmlns:sfPopup="clr-namespace:Syncfusion.Maui.Popup;assembly=Syncfusion.Maui.Popup"
+    xmlns:syncfusion="clr-namespace:Syncfusion.Maui.ListView;assembly=Syncfusion.Maui.ListView"
+    xmlns:templates="clr-namespace:ICInspector.Maui.Selectors;assembly=ICInspector.Maui"
+    xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+    xmlns:viewModelHelpers="clr-namespace:ICInspector.Presentation.ViewModels.Helpers;assembly=ICInspector.Presentation"
+    xmlns:viewModels="clr-namespace:ICInspector.Presentation.ViewModels;assembly=ICInspector.Presentation"
+    xmlns:vmLocator="clr-namespace:ICInspector.Maui"
+    x:Name="Parent"
+    Title="Event Details"
+    vmLocator:ViewModelLocator.AutoWireViewModel="true"
+    x:DataType="viewModels:TaskDetailsViewModel"
+    BackgroundColor="{StaticResource Gray100}"
+    Shell.TabBarIsVisible="False">
+    <baseView:BasePage.Resources>
+        <ResourceDictionary>
+            <converters:ViewsToRelativeModelConverter x:Key="ViewsToRelativeModelConverter" />
+            <converters:DrawingToImageSourceConverter x:Key="DrawingToImageSourceConverter" />
+            <converters:BoolToBookmarkIconConverter
+                x:Key="BoolToBookmarkIconConverter"
+                Regular="{StaticResource FontAwesome5FreeRegular}"
+                Solid="{StaticResource FontAwesome5FreeSolid}" />
+
+            <DataTemplate x:Key="TextInputCell" x:DataType="viewModelHelpers:EventFieldViewModel">
+                <ViewCell>
+                    <ViewCell.View>
+                        <Border
+                            Padding="16,0,0,0"
+                            Background="White"
+                            StrokeShape="RoundRectangle 0"
+                            StrokeThickness="0">
+                            <Border.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsLastItem}"
+                                    TargetType="Border"
+                                    Value="True">
+                                    <Setter Property="StrokeShape" Value="RoundRectangle 0,0,12,12" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="Auto,*,50" RowDefinitions="Auto,1">
+                                <sfPopup:SfPopup
+                                    x:Name="popup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding Comment}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <sfPopup:SfPopup
+                                    x:Name="validationPopup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding ValidationMessage}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <Grid
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    HorizontalOptions="Start"
+                                    IsClippedToBounds="True"
+                                    VerticalOptions="Center"
+                                    WidthRequest="{Binding InformationAreaWidth}">
+                                    <Label
+                                        Margin="4,0,0,0"
+                                        Padding="0,15"
+                                        FontSize="12"
+                                        LineBreakMode="CharacterWrap"
+                                        MaxLines="2"
+                                        Text="{Binding Name}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="12"
+                                        IsVisible="{Binding HasUnit}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{Binding UnitSymbol}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        x:Name="commentsBtn"
+                                        Grid.Column="2"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        Command="{Binding BindingContext.ShowFieldCommentCommand, Source={x:Reference Parent}}"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="16"
+                                        HorizontalOptions="End"
+                                        IsVisible="{Binding HasComment}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{x:Static FontAwesome:Icons.Questionmarkcircle}"
+                                        VerticalOptions="Center">
+                                        <Button.CommandParameter>
+                                            <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                                <Binding Source="{x:Reference commentsBtn}" />
+                                                <Binding Source="{x:Reference popup}" />
+                                            </MultiBinding>
+                                        </Button.CommandParameter>
+                                    </Button>
+                                </Grid>
+                                <editorControls:ValidatedEntryInput
+                                    Grid.Column="1"
+                                    IsValid="{Binding IsValid}"
+                                    ShowClearButton="True"
+                                    Text="{Binding TextValue}"
+                                    VerticalOptions="Center" />
+
+                                <Button
+                                    x:Name="validationButton"
+                                    Grid.Column="2"
+                                    Padding="6,0,10,0"
+                                    Command="{Binding BindingContext.ShowValidationMessageCommand, Source={x:Reference Parent}}"
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="20"
+                                    HorizontalOptions="Center"
+                                    IsVisible="{Binding ValidationMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                    Style="{StaticResource TransparentButton}"
+                                    Text="{x:Static FontAwesome:Icons.Exclamationmarkcirclefill}"
+                                    TextColor="{StaticResource WarningRed}"
+                                    VerticalOptions="Center">
+                                    <Button.CommandParameter>
+                                        <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                            <Binding Source="{x:Reference validationButton}" />
+                                            <Binding Source="{x:Reference validationPopup}" />
+                                        </MultiBinding>
+                                    </Button.CommandParameter>
+                                </Button>
+                                <controls:Separator
+                                    Grid.Row="1"
+                                    Grid.ColumnSpan="3"
+                                    IsVisible="{Binding IsLastItem, Converter={StaticResource InvertedBoolConverter}}" />
+                            </Grid>
+                        </Border>
+                    </ViewCell.View>
+                </ViewCell>
+            </DataTemplate>
+            <DataTemplate x:Key="MemoCell" x:DataType="viewModelHelpers:EventFieldViewModel">
+                <ViewCell>
+                    <ViewCell.View>
+                        <Border
+                            Padding="16,0,0,0"
+                            Background="White"
+                            StrokeShape="RoundRectangle 0"
+                            StrokeThickness="0">
+                            <Border.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsLastItem}"
+                                    TargetType="Border"
+                                    Value="True">
+                                    <Setter Property="StrokeShape" Value="RoundRectangle 0,0,12,12" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="Auto,*,50" RowDefinitions="Auto,1">
+                                <sfPopup:SfPopup
+                                    x:Name="popup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding Comment}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <sfPopup:SfPopup
+                                    x:Name="validationPopup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding ValidationMessage}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <Grid
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    HorizontalOptions="Start"
+                                    IsClippedToBounds="True"
+                                    VerticalOptions="Center"
+                                    WidthRequest="{Binding InformationAreaWidth}">
+                                    <Label
+                                        Margin="4,0,0,0"
+                                        Padding="0,15"
+                                        FontSize="12"
+                                        LineBreakMode="CharacterWrap"
+                                        MaxLines="2"
+                                        Text="{Binding Name}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="12"
+                                        IsVisible="{Binding HasUnit}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{Binding UnitSymbol}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        x:Name="commentsBtn"
+                                        Grid.Column="2"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        Command="{Binding BindingContext.ShowFieldCommentCommand, Source={x:Reference Parent}}"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="16"
+                                        HorizontalOptions="End"
+                                        IsVisible="{Binding HasComment}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{x:Static FontAwesome:Icons.Questionmarkcircle}"
+                                        VerticalOptions="Center">
+                                        <Button.CommandParameter>
+                                            <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                                <Binding Source="{x:Reference commentsBtn}" />
+                                                <Binding Source="{x:Reference popup}" />
+                                            </MultiBinding>
+                                        </Button.CommandParameter>
+                                    </Button>
+                                </Grid>
+                                <editorControls:ValidatedEditorInput
+                                    Grid.Column="1"
+                                    IsValid="{Binding IsValid}"
+                                    ShowClearButton="True"
+                                    Text="{Binding TextValue}"
+                                    VerticalOptions="Center" />
+
+                                <Button
+                                    x:Name="validationButton"
+                                    Grid.Column="2"
+                                    Padding="6,0,10,0"
+                                    Command="{Binding BindingContext.ShowValidationMessageCommand, Source={x:Reference Parent}}"
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="20"
+                                    HorizontalOptions="Center"
+                                    IsVisible="{Binding ValidationMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                    Style="{StaticResource TransparentButton}"
+                                    Text="{x:Static FontAwesome:Icons.Exclamationmarkcirclefill}"
+                                    TextColor="{StaticResource WarningRed}"
+                                    VerticalOptions="Center">
+                                    <Button.CommandParameter>
+                                        <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                            <Binding Source="{x:Reference validationButton}" />
+                                            <Binding Source="{x:Reference validationPopup}" />
+                                        </MultiBinding>
+                                    </Button.CommandParameter>
+                                </Button>
+                                <controls:Separator
+                                    Grid.Row="1"
+                                    Grid.ColumnSpan="3"
+                                    IsVisible="{Binding IsLastItem, Converter={StaticResource InvertedBoolConverter}}" />
+                            </Grid>
+                        </Border>
+
+                    </ViewCell.View>
+                </ViewCell>
+            </DataTemplate>
+
+            <DataTemplate x:Key="ComboBoxCell" x:DataType="viewModelHelpers:EventFieldViewModel">
+                <ViewCell>
+                    <ViewCell.View>
+                        <Border
+                            Padding="16,0,0,0"
+                            Background="White"
+                            StrokeShape="RoundRectangle 0"
+                            StrokeThickness="0">
+                            <Border.Triggers>
+                                <DataTrigger
+                                    Binding="{Binding IsLastItem}"
+                                    TargetType="Border"
+                                    Value="True">
+                                    <Setter Property="StrokeShape" Value="RoundRectangle 0,0,12,12" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="Auto,*,50" RowDefinitions="Auto,1">
+                                <sfPopup:SfPopup
+                                    x:Name="popup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding Comment}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <sfPopup:SfPopup
+                                    x:Name="validationPopup"
+                                    Grid.ColumnSpan="3"
+                                    Style="{StaticResource SfPopupCommentStyle}">
+                                    <sfPopup:SfPopup.ContentTemplate>
+                                        <DataTemplate x:DataType="viewModelHelpers:EventFieldViewModel">
+                                            <Grid Padding="10">
+                                                <Label
+                                                    FontSize="12"
+                                                    Text="{Binding ValidationMessage}"
+                                                    VerticalOptions="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </sfPopup:SfPopup.ContentTemplate>
+                                </sfPopup:SfPopup>
+                                <Grid
+                                    ColumnDefinitions="*,Auto,Auto"
+                                    HorizontalOptions="Start"
+                                    IsClippedToBounds="True"
+                                    VerticalOptions="Center"
+                                    WidthRequest="{Binding InformationAreaWidth}">
+                                    <Label
+                                        Margin="4,0,0,0"
+                                        Padding="0,15"
+                                        FontSize="12"
+                                        LineBreakMode="CharacterWrap"
+                                        MaxLines="2"
+                                        Text="{Binding Name}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        Grid.Column="1"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="12"
+                                        IsVisible="{Binding HasUnit}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{Binding UnitSymbol}"
+                                        VerticalOptions="Center" />
+                                    <Button
+                                        x:Name="commentsBtn"
+                                        Grid.Column="2"
+                                        Margin="0"
+                                        Padding="6,0"
+                                        Command="{Binding BindingContext.ShowFieldCommentCommand, Source={x:Reference Parent}}"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="16"
+                                        HorizontalOptions="End"
+                                        IsVisible="{Binding HasComment}"
+                                        Style="{StaticResource TransparentButton}"
+                                        Text="{x:Static FontAwesome:Icons.Questionmarkcircle}"
+                                        VerticalOptions="Center">
+                                        <Button.CommandParameter>
+                                            <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                                <Binding Source="{x:Reference commentsBtn}" />
+                                                <Binding Source="{x:Reference popup}" />
+                                            </MultiBinding>
+                                        </Button.CommandParameter>
+                                    </Button>
+                                </Grid>
+                                <editorControls:ValidatedComboBoxInput
+                                    Grid.Column="1"
+                                    ItemHeight="{Binding ComboBoxItemHeight}"
+                                    ItemsSource="{Binding ComboBoxItems}"
+                                    SelectedItem="{Binding SelectedComboBoxItem}"
+                                    VerticalOptions="Center" />
+
+                                <Button
+                                    x:Name="validationButton"
+                                    Grid.Column="2"
+                                    Padding="6,0,10,0"
+                                    Command="{Binding BindingContext.ShowValidationMessageCommand, Source={x:Reference Parent}}"
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="20"
+                                    HorizontalOptions="Center"
+                                    IsVisible="{Binding ValidationMessage, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                    Style="{StaticResource TransparentButton}"
+                                    Text="{x:Static FontAwesome:Icons.Exclamationmarkcirclefill}"
+                                    TextColor="{StaticResource WarningRed}"
+                                    VerticalOptions="Center">
+                                    <Button.CommandParameter>
+                                        <MultiBinding Converter="{StaticResource ViewsToRelativeModelConverter}">
+                                            <Binding Source="{x:Reference validationButton}" />
+                                            <Binding Source="{x:Reference validationPopup}" />
+                                        </MultiBinding>
+                                    </Button.CommandParameter>
+                                </Button>
+                                <controls:Separator
+                                    Grid.Row="1"
+                                    Grid.ColumnSpan="3"
+                                    IsVisible="{Binding IsLastItem, Converter={StaticResource InvertedBoolConverter}}" />
+                            </Grid>
+                        </Border>
+
+                    </ViewCell.View>
+                </ViewCell>
+            </DataTemplate>
+
+            <templates:EventFieldTemplateSelector
+                x:Key="EventFieldImputTemplateSelector"
+                ComboBoxTemplate="{StaticResource ComboBoxCell}"
+                MemoTemplate="{StaticResource MemoCell}"
+                TextTemplate="{StaticResource TextInputCell}" />
+
+        </ResourceDictionary>
+    </baseView:BasePage.Resources>
+    <baseView:BasePage.RightToolBarItems>
+        <HorizontalStackLayout Spacing="10">
+            <Button
+                Padding="8,2"
+                Command="{Binding TaskBookmarkTappedCommand}"
+                FontSize="20"
+                Style="{StaticResource TransparentIconButton}"
+                Text="{x:Static FontAwesome:Icons.Star}"
+                TextColor="{StaticResource Primary}"
+                VerticalOptions="Center">
+                <Button.Triggers>
+                    <DataTrigger
+                        Binding="{Binding EditTask.TaskInformation.IsBookmarked}"
+                        TargetType="Button"
+                        Value="True">
+                        <Setter Property="Text" Value="{x:Static FontAwesome:Icons.Starfill}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button
+                x:Name="TaskStatusToolbar"
+                Padding="8,2"
+                Clicked="TaskStatus_Clicked"
+                FontSize="16"
+                Style="{StaticResource TransparentButton}"
+                Text="Status"
+                TextColor="{StaticResource Primary}"
+                VerticalOptions="Center" />
+        </HorizontalStackLayout>
+    </baseView:BasePage.RightToolBarItems>
+    <Grid RowDefinitions="*,Auto">
+        <sfPopup:SfPopup
+            x:Name="popup"
+            HorizontalOptions="End"
+            Style="{StaticResource SfPopupCommentStyle}"
+            WidthRequest="275">
+            <sfPopup:SfPopup.PopupStyle>
+                <sfPopup:PopupStyle
+                    CornerRadius="10"
+                    Stroke="{StaticResource Gray200}"
+                    StrokeThickness="5" />
+            </sfPopup:SfPopup.PopupStyle>
+            <sfPopup:SfPopup.ContentTemplate>
+                <DataTemplate>
+                    <Grid
+                        Padding="10,6,10,10"
+                        BackgroundColor="White"
+                        ColumnDefinitions="*,Auto"
+                        RowDefinitions="Auto,Auto">
+                        <Label
+                            Margin="0,3"
+                            FontSize="12"
+                            IsEnabled="{Binding BindingContext.IsMarkAsCompletedEnabled, Source={x:Reference Parent}}"
+                            Text="Mark As Complete"
+                            VerticalOptions="Center" />
+                        <Switch
+                            Grid.Column="1"
+                            HorizontalOptions="End"
+                            IsEnabled="{Binding BindingContext.IsMarkAsCompletedEnabled, Source={x:Reference Parent}}"
+                            IsToggled="{Binding BindingContext.IsTaskCompleted, Source={x:Reference Parent}, Mode=TwoWay}" />
+                        <VerticalStackLayout
+                            Grid.Row="1"
+                            Grid.ColumnSpan="2"
+                            BindableLayout.ItemsSource="{Binding EditTask.TaskStatusList}"
+                            HorizontalOptions="Start"
+                            Spacing="10"
+                            WidthRequest="240">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="viewModelHelpers:TaskStatusItem">
+                                    <Grid ColumnDefinitions="*, Auto" IsEnabled="{Binding BindingContext.IsTaskCompleted, Source={x:Reference Parent}, Converter={StaticResource InvertedBoolConverter}}">
+                                        <Grid.GestureRecognizers>
+                                            <TapGestureRecognizer Command="{Binding BindingContext.TaskStatusTappedCommand, Source={x:Reference Parent}}" CommandParameter="{Binding .}" />
+                                        </Grid.GestureRecognizers>
+                                        <Label
+                                            Margin="0,3"
+                                            FontSize="12"
+                                            IsEnabled="{Binding BindingContext.IsTaskCompleted, Source={x:Reference Parent}, Converter={StaticResource InvertedBoolConverter}}"
+                                            Text="{Binding Name}"
+                                            VerticalOptions="Center" />
+                                        <Label
+                                            Grid.Column="1"
+                                            FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                            FontSize="14"
+                                            HorizontalOptions="End"
+                                            IsEnabled="{Binding BindingContext.IsTaskCompleted, Source={x:Reference Parent}, Converter={StaticResource InvertedBoolConverter}}"
+                                            IsVisible="{Binding IsSelected}"
+                                            Text="{x:Static FontAwesome:Icons.Check}"
+                                            TextColor="{StaticResource Primary}"
+                                            VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </Grid>
+                </DataTemplate>
+            </sfPopup:SfPopup.ContentTemplate>
+        </sfPopup:SfPopup>
+
+        <Border
+            Padding="8,0"
+            BackgroundColor="{StaticResource Gray75}"
+            Stroke="{StaticResource Gray75}"
+            StrokeThickness="0">
+
+            <syncfusion:SfListView
+                x:Name="listView"
+                AutoFitMode="DynamicHeight"
+                BackgroundColor="{StaticResource Gray75}"
+                ItemTemplate="{StaticResource EventFieldImputTemplateSelector}"
+                ItemsSource="{Binding EditTask.EventFields}"
+                SelectionMode="None">
+                <syncfusion:SfListView.HeaderTemplate>
+                    <DataTemplate>
+                        <Border
+                            Margin="0,8,0,0"
+                            Background="{StaticResource White}"
+                            StrokeShape="RoundRectangle 12"
+                            StrokeThickness="0">
+                            <Grid
+                                ColumnDefinitions="*,Auto,Auto"
+                                RowDefinitions="40,Auto,Auto,Auto"
+                                RowSpacing="4">
+                                <Border
+                                    Grid.ColumnSpan="2"
+                                    Background="{StaticResource Gray100}"
+                                    HorizontalOptions="Fill"
+                                    StrokeThickness="0"
+                                    VerticalOptions="Fill">
+                                    <Label
+                                        Grid.ColumnSpan="2"
+                                        Margin="12,0,0,0"
+                                        HorizontalOptions="Fill"
+                                        LineBreakMode="TailTruncation"
+                                        MaxLines="2"
+                                        Text="TASK INFORMATION"
+                                        TextColor="{StaticResource Gray400}"
+                                        VerticalTextAlignment="Center" />
+                                </Border>
+                                <Border
+                                    Grid.Row="1"
+                                    Grid.RowSpan="3"
+                                    BackgroundColor="Transparent"
+                                    HeightRequest="80"
+                                    HorizontalOptions="Start"
+                                    Stroke="Transparent"
+                                    StrokeThickness="0"
+                                    WidthRequest="5" />
+                                <Grid
+                                    Grid.Row="1"
+                                    Margin="16,0,0,0"
+                                    ColumnDefinitions="Auto,*">
+                                    <Label
+                                        Padding="0,8,4,0"
+                                        FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                        FontSize="12"
+                                        HorizontalOptions="Center"
+                                        IsVisible="{Binding BindingContext.EditTask.TaskInformation.IsBookmarked, Source={x:Reference listView}}"
+                                        Text="{x:Static FontAwesome:Icons.Starfill}"
+                                        TextColor="{StaticResource Green}"
+                                        VerticalOptions="Center" />
+
+                                    <Label
+                                        Grid.Column="1"
+                                        Margin="0,8,0,0"
+                                        FontSize="14"
+                                        LineBreakMode="CharacterWrap"
+                                        Text="{Binding BindingContext.EditTask.TaskInformation.Name, Source={x:Reference listView}}"
+                                        VerticalOptions="Center" />
+                                </Grid>
+                                <Label
+                                    Grid.Row="2"
+                                    Margin="16,0,0,0"
+                                    FontSize="12"
+                                    LineBreakMode="CharacterWrap"
+                                    Text="{Binding BindingContext.EditTask.TaskInformation.Instructions, Source={x:Reference listView}}"
+                                    TextColor="{StaticResource Gray500}"
+                                    VerticalOptions="Start" />
+                                <Label
+                                    Grid.Row="3"
+                                    Margin="16,0,0,12"
+                                    FontSize="12"
+                                    LineBreakMode="CharacterWrap"
+                                    Text="{Binding BindingContext.EditTask.TaskInformation.Description, Source={x:Reference listView}}"
+                                    TextColor="{StaticResource Gray500}"
+                                    VerticalOptions="Start" />
+                                <Label
+                                    Grid.Row="1"
+                                    Grid.RowSpan="3"
+                                    Grid.Column="1"
+                                    Margin="0,0,12,0"
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="16"
+                                    Text="{x:Static FontAwesome:Icons.ChevronRight}"
+                                    TextColor="{StaticResource Gray400}"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </syncfusion:SfListView.HeaderTemplate>
+                <syncfusion:SfListView.GroupHeaderTemplate>
+                    <DataTemplate x:DataType="dataExtension:GroupResult">
+                        <ViewCell>
+                            <ViewCell.View>
+                                <Border
+                                    Margin="0,8,0,0"
+                                    Background="{StaticResource Gray100}"
+                                    StrokeShape="RoundRectangle 12,12,0,0"
+                                    StrokeThickness="0">
+                                    <Grid
+                                        Padding="12"
+                                        RowDefinitions="Auto,Auto,Auto"
+                                        RowSpacing="0">
+                                        <Image
+                                            Margin="0,0,0,12"
+                                            Aspect="AspectFit"
+                                            HeightRequest="{Binding Key.ImageHeight}"
+                                            IsVisible="{Binding Key.HasImage}"
+                                            Source="{Binding Key.CategoryImage}" />
+                                        <Label
+                                            Grid.Row="1"
+                                            LineBreakMode="TailTruncation"
+                                            MaxLines="2"
+                                            Text="{Binding Key.Title}"
+                                            TextColor="{StaticResource Gray400}"
+                                            VerticalOptions="Center"
+                                            VerticalTextAlignment="Center" />
+                                        <Label
+                                            Grid.Row="2"
+                                            Margin="0,4,0,0"
+                                            FontSize="12"
+                                            IsVisible="{Binding Key.Description, Converter={StaticResource IsStringNotNullOrEmptyConverter}}"
+                                            Text="{Binding Key.Description}"
+                                            TextColor="{StaticResource Gray400}"
+                                            VerticalOptions="Center" />
+                                    </Grid>
+                                </Border>
+                            </ViewCell.View>
+                        </ViewCell>
+                    </DataTemplate>
+                </syncfusion:SfListView.GroupHeaderTemplate>
+            </syncfusion:SfListView>
+        </Border>
+        <Grid
+            Grid.Row="1"
+            BackgroundColor="White"
+            ColumnDefinitions="*,Auto,Auto"
+            RowDefinitions="Auto,Auto,1,35">
+            <sfPopup:SfPopup
+                x:Name="attachmentPopup"
+                Grid.ColumnSpan="3"
+                HeaderHeight="40"
+                HeaderTitle="Add Media From..."
+                ShowHeader="True"
+                Style="{StaticResource SfPopupCommentStyle}"
+                WidthRequest="170">
+                <sfPopup:SfPopup.HeaderTemplate>
+                    <DataTemplate>
+                        <Label
+                            Grid.Column="1"
+                            FontSize="12"
+                            HorizontalOptions="Center"
+                            Text="Add Media From..."
+                            VerticalOptions="Center" />
+                    </DataTemplate>
+                </sfPopup:SfPopup.HeaderTemplate>
+                <sfPopup:SfPopup.ContentTemplate>
+                    <DataTemplate>
+                        <Grid
+                            Padding="10,6,10,10"
+                            HorizontalOptions="Center"
+                            RowDefinitions="Auto,Auto,Auto,Auto"
+                            RowSpacing="20">
+                            <Grid
+                                Grid.Row="0"
+                                ColumnDefinitions="Auto,Auto"
+                                ColumnSpacing="10"
+                                HorizontalOptions="Center">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.CameraTappedCommand, Source={x:Reference attachmentPopup}}" CommandParameter="{x:Reference attachmentPopup}" />
+                                </Grid.GestureRecognizers>
+                                <Label
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="18"
+                                    HorizontalOptions="Center"
+                                    Text="{x:Static icons:Icons.Camera}"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontSize="12"
+                                    HorizontalOptions="Center"
+                                    Text="Camera"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                            <Grid
+                                Grid.Row="1"
+                                ColumnDefinitions="Auto,*"
+                                ColumnSpacing="10"
+                                HorizontalOptions="Center">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.LibraryTappedCommand, Source={x:Reference attachmentPopup}}" CommandParameter="{x:Reference attachmentPopup}" />
+                                </Grid.GestureRecognizers>
+                                <Label
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="18"
+                                    Text="{x:Static icons:Icons.Photoonrectangle}"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontSize="12"
+                                    HorizontalOptions="Center"
+                                    Text="Library"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                            <Grid
+                                Grid.Row="2"
+                                ColumnDefinitions="Auto,*"
+                                ColumnSpacing="10"
+                                HorizontalOptions="Center">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="Drawings_Tapped" />
+                                </Grid.GestureRecognizers>
+                                <!--<Grid.Triggers>
+                                    <DataTrigger
+                                        Binding="{Binding ConnectedDrawing, TargetNullValue=''}"
+                                        TargetType="Grid"
+                                        Value="">
+                                        <Setter Property="IsVisible" Value="False" />
+                                    </DataTrigger>
+                                </Grid.Triggers>-->
+                                <Label
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="18"
+                                    Text="{x:Static icons:Icons.Photofillonrectanglefill}"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontSize="12"
+                                    HorizontalOptions="Center"
+                                    Text="Drawings"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                            <Grid
+                                Grid.Row="3"
+                                ColumnDefinitions="Auto,*"
+                                ColumnSpacing="10"
+                                HorizontalOptions="Center">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.AddSketchCommand, Source={x:Reference attachmentPopup}}" CommandParameter="{x:Reference attachmentPopup}" />
+                                </Grid.GestureRecognizers>
+                                <Label
+                                    FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                    FontSize="18"
+                                    Text="{x:Static icons:Icons.Scribblevariable}"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                                <Label
+                                    Grid.Column="1"
+                                    FontSize="12"
+                                    HorizontalOptions="Center"
+                                    Text="Sketch"
+                                    TextColor="{StaticResource Primary}"
+                                    VerticalOptions="Center" />
+                            </Grid>
+                        </Grid>
+                    </DataTemplate>
+                </sfPopup:SfPopup.ContentTemplate>
+            </sfPopup:SfPopup>
+            <controls:Separator Grid.ColumnSpan="3" IsVisible="{Binding IsAttachmentsVisible}" />
+            <CollectionView
+                x:Name="AttachmentCollection"
+                Grid.Row="1"
+                Grid.ColumnSpan="3"
+                BackgroundColor="White"
+                HeightRequest="110"
+                IsVisible="{Binding IsAttachmentsVisible}"
+                ItemsLayout="HorizontalList"
+                ItemsSource="{Binding EditTask.Attachments}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:MediaFile">
+                        <Grid>
+                            <Image
+                                Margin="12,8"
+                                Aspect="AspectFill"
+                                HeightRequest="100"
+                                Source="{Binding ImageSource}"
+                                VerticalOptions="Center"
+                                WidthRequest="100">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding BindingContext.AttachmentTappedCommand, Source={x:Reference AttachmentCollection}}" CommandParameter="{Binding .}" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                            <Label
+                                Margin="16"
+                                FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                                FontSize="22"
+                                HorizontalOptions="Start"
+                                IsVisible="{Binding IsSelected}"
+                                Text="{x:Static FontAwesome:Icons.CheckCircle}"
+                                TextColor="{StaticResource Primary}"
+                                VerticalOptions="Start" />
+                        </Grid>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <controls:Separator Grid.Row="2" Grid.ColumnSpan="3" />
+            <Button
+                Grid.Row="3"
+                Margin="16,0"
+                Padding="0"
+                Command="{Binding DeleteAttachmentCommand}"
+                FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                FontSize="22"
+                HorizontalOptions="Start"
+                IsEnabled="{Binding IsDeleteAttachmentEnabled}"
+                IsVisible="{Binding IsDeleteAttachmentVisible}"
+                Style="{StaticResource TransparentButton}"
+                Text="{x:Static icons:Icons.Trash}"
+                VerticalOptions="Center" />
+            <Button
+                Grid.Row="3"
+                Grid.Column="1"
+                Margin="16,0,0,0"
+                Padding="0"
+                Clicked="AddAttachment_Clicked"
+                FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                FontSize="30"
+                HorizontalOptions="End"
+                IsEnabled="{Binding IsTaskInputEnabled}"
+                IsVisible="{Binding IsDeleteAttachmentVisible, Converter={StaticResource InvertedBoolConverter}}"
+                Style="{StaticResource TransparentButton}"
+                Text="{x:Static icons:Icons.Photobadgeplus}"
+                VerticalOptions="Center" />
+            <Button
+                Grid.Row="3"
+                Grid.Column="2"
+                Margin="16,0"
+                Padding="0"
+                Command="{Binding EnableDeleteAttachmentCommand}"
+                FontFamily="{StaticResource FontAwesome5FreeSolid}"
+                FontSize="22"
+                HorizontalOptions="End"
+                IsVisible="{Binding IsDeleteAttachmentVisible, Converter={StaticResource InvertedBoolConverter}}"
+                Style="{StaticResource TransparentButton}"
+                Text="{x:Static icons:Icons.Checkmarkcircle}"
+                VerticalOptions="Center">
+                <Button.Triggers>
+                    <DataTrigger
+                        Binding="{Binding IsTaskInputEnabled}"
+                        TargetType="Button"
+                        Value="True">
+                        <Setter Property="IsEnabled" Value="{Binding IsAttachmentsVisible}" />
+                    </DataTrigger>
+                    <DataTrigger
+                        Binding="{Binding IsTaskInputEnabled}"
+                        TargetType="Button"
+                        Value="False">
+                        <Setter Property="IsEnabled" Value="False" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button
+                Grid.Row="3"
+                Grid.Column="2"
+                Command="{Binding CancelDeleteAttachmentCommand}"
+                HorizontalOptions="End"
+                IsVisible="{Binding IsDeleteAttachmentVisible}"
+                Style="{StaticResource TransparentButton}"
+                Text="Done" />
+        </Grid>
+
+
+        <sfPopup:SfPopup
+            x:Name="drawingsPopup"
+            HeaderHeight="40"
+            InputTransparent="True"
+            ShowHeader="True"
+            Style="{StaticResource SfPopupCommentStyle}"
+            WidthRequest="400">
+            <sfPopup:SfPopup.HeaderTemplate>
+                <DataTemplate>
+                    <Label
+                        Grid.Column="1"
+                        FontSize="13"
+                        HorizontalOptions="CenterAndExpand"
+                        Style="{StaticResource BoldLabel}"
+                        Text="{Binding ConnectedDrawing.UNC}"
+                        VerticalOptions="CenterAndExpand" />
+                </DataTemplate>
+            </sfPopup:SfPopup.HeaderTemplate>
+            <sfPopup:SfPopup.ContentTemplate>
+                <DataTemplate>
+                    <Grid ColumnDefinitions="*,*" RowDefinitions="1*,Auto">
+                        <!--<Image
+                            Grid.Row="0"
+                            Grid.ColumnSpan="2"
+                            Margin="5"
+                            Aspect="AspectFit"
+                            HeightRequest="300"
+                            Source="{Binding ConnectedDrawing, Converter={StaticResource DrawingToImageSourceConverter}}" />-->
+                        <Image
+                            Grid.Row="0"
+                            Grid.ColumnSpan="2"
+                            Margin="5"
+                            Aspect="AspectFit"
+                            HeightRequest="300"
+                            Source="{Binding ConnectedDrawing.ThumbnailPath}" />
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Clicked="DrawingsPopup_Cancel_Clicked"
+                            Style="{StaticResource TransparentButton}"
+                            Text="Cancel" />
+                        <Button
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Command="{Binding BindingContext.DrawingSelectedCommand, Source={x:Reference drawingsPopup}}"
+                            CommandParameter="{x:Reference drawingsPopup}"
+                            Style="{StaticResource TransparentButton}"
+                            Text="Select" />
+                    </Grid>
+                </DataTemplate>
+            </sfPopup:SfPopup.ContentTemplate>
+        </sfPopup:SfPopup>
+
+
+
+    </Grid>
+</baseView:BasePage>
